@@ -155,8 +155,6 @@
   --titlebar-border: var(--border);
   --brand-mark-bg: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, white));
   --brand-mark-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 30%, transparent);
-  /* 无边框浮条面板背景（默认主题 = 透明；彩色主题 = 深色实心） */
-  --floatbar-bg: transparent;
   --floatbar-fg: var(--text);
   --floatbar-fg-hover: var(--text);
   --floatbar-btn-hover: var(--item-hover);
@@ -174,8 +172,11 @@
   /* brand-mark 在彩色条带上：渲染一条 mini 渐变做装饰（白图标 + 渐变背景对比清晰） */
   --brand-mark-bg: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
   --brand-mark-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  /* 无边框浮条在彩色主题下用深色实心面板，白图标清晰可读 */
-  --floatbar-bg: rgba(20, 20, 25, 0.86);
+}
+
+:root[data-theme="sunset"][data-mode="dark"],
+:root[data-theme="ocean"][data-mode="dark"],
+:root[data-theme="bloom"][data-mode="dark"] {
   --floatbar-fg: rgba(255, 255, 255, 0.92);
   --floatbar-fg-hover: #ffffff;
   --floatbar-btn-hover: rgba(255, 255, 255, 0.18);
@@ -1050,6 +1051,10 @@ body {
   pointer-events: none;
   transition: opacity var(--t-fast), width var(--t-fast);
 }
+[data-appearance="borderless"]:where([data-mode="light"]:is([data-theme="sunset"], [data-theme="ocean"], [data-theme="bloom"])) .drag-region::after {
+  background: color-mix(in srgb, var(--accent) 75%, white);
+  opacity: 0.85;
+}
 [data-appearance="borderless"] .drag-region:hover::after {
   opacity: 1;
   width: 48px;
@@ -1290,6 +1295,25 @@ kbd {
   padding: 10px 14px;
   font-size: 14px;
   border-radius: var(--r);
+}
+
+[data-mode="dark"][data-theme="sunset"] .btn-new-note {
+  --accent: #af4622;
+  --accent-hover: #963919;
+}
+[data-mode="dark"][data-theme="ocean"] .btn-new-note {
+  --accent: #206b91;
+  --accent-hover: #175777;
+}
+[data-mode="dark"][data-theme="bloom"] .btn-new-note {
+  --accent: #a34060;
+  --accent-hover: #89334f;
+}
+[data-mode="dark"]:is([data-theme="sunset"], [data-theme="ocean"], [data-theme="bloom"]) .btn-new-note {
+  &:not(:hover) {
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 94%, white));
+  }
+  .btn-hint { color: rgba(255, 255, 255, 0.9); }
 }
 
 /* 设置按钮 */
