@@ -7,7 +7,7 @@ Electron desktop memo app with Win11 acrylic style. Local-first, JSON storage.
 
 | File | Lines | Role |
 |------|-------|------|
-| main.js | 869 | Electron main process: window, IPC, tray, AI pipe, Tokdash |
+| main.js | 869 | Electron main process: window, IPC, tray, AI pipe |
 | preload.js | ~55 | contextBridge: exposes electronAPI to renderer |
 | src/index.html | ~560 | Main page DOM structure + settings panels |
 | src/renderer.js | 2368 | All UI logic: notes CRUD, sidebar, editor, themes, settings |
@@ -18,7 +18,6 @@ Electron desktop memo app with Win11 acrylic style. Local-first, JSON storage.
 
 ### Global State
 - mainWindow, tray, reminderTimers
-- tokdashProcess, TOKDASH_PORT (55423) — Python stats server
 - aiServer, AI_PIPE_NAME — Named Pipe for external AI tools
 
 ### Data Layer
@@ -30,22 +29,15 @@ Electron desktop memo app with Win11 acrylic style. Local-first, JSON storage.
 - toggleWindow() — global shortcut toggle
 - Window events: maximize, unmaximize, close (hide to tray)
 
-### IPC Handlers (33 total)
+### IPC Handlers
 - Data: load-data, save-data
 - Reminders: set-reminder, cancel-reminder  
 - Window: minimize, maximize, unmaximize, close, is-maximized
 - Theme: get/set-theme, get/set-mode, get/set-appearance
 - Settings: get/set-shortcut, get/set-panel-alpha
 - Files: save-file, export-markdown-file, open-external
-- Tokdash: start-tokdash-server, tokdash-fetch
 - AI: call-llm, encrypt-string, decrypt-string
 - Note.ms: notems-get, notems-put
-
-### Tokdash Integration
-- startTokdash() — spawns Python: py -m tokdash.cli --port 55423
-- killTokdashPort() — netstat + process.kill
-- stopTokdash() — cleanup on quit
-- Auto-start: 1.5s delay after app ready
 
 ### AI CLI (Named Pipe)
 - Listens on \\.\pipe\QuickMemo_AI
@@ -86,11 +78,6 @@ Electron desktop memo app with Win11 acrylic style. Local-first, JSON storage.
 - renderCalendar(), setupCalendar()
 - Time wheel picker for reminders
 
-**Usage Stats (Tokdash)**
-- showUsage() — auto-detects server status
-- renderUsage() — displays token/cost/model charts
-- Heatmap grid (CSS Grid full-year)
-
 **Note.ms Cloud Sync**
 - openNotemsDialog() — fetch by identifier
 - Auto-upload on Ctrl+S for notems notes
@@ -112,4 +99,3 @@ Electron desktop memo app with Win11 acrylic style. Local-first, JSON storage.
 - Theme colors: CSS variables (--accent, --bg, --text-primary, etc.)
 - Notes stored as plain array, no indexing
 - Deletion has confirmation dialog
-- Tokdash Python deps: fastapi, uvicorn (auto-installed via npm postinstall)

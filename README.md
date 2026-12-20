@@ -50,7 +50,6 @@ $pipe.Close()
 
 > 此功能当前仅在 Windows 上可用（Named Pipe 是 Windows 特有机制）。
 
-- **使用统计** — 内建 Tokdash 统计面板，Token 消耗 / 花费 / 模型排行热力图一目了然
 - **本地存储** — 数据保存在 `data/notes.json`，纯 JSON 格式，方便备份迁移
 - **系统托盘** — 最小化到托盘，右键快速切换主题、模式和窗口样式
 
@@ -64,9 +63,6 @@ cd QuickMemo
 # 安装依赖
 npm install
 ```
-
-> `npm install` 会自动尝试安装 Tokdash 统计功能所需的 Python 依赖（`fastapi`、`uvicorn`）。
-> 如果自动安装失败（无 Python 环境），可手动执行：`pip install -r tokdash/requirements.txt`
 
 ```bash
 # 启动应用
@@ -82,23 +78,6 @@ npm run dev
 |------|------|------|------|
 | Node.js | >= 18 | 是 | Electron 33 运行环境 |
 | npm | >= 9 | 是 | 随 Node.js 一同安装 |
-| Python | >= 3.8 | 否 | 仅 Tokdash 使用统计功能需要 |
-| pip | 随 Python | 否 | 安装 Tokdash 的 Python 依赖 |
-
-> **没有 Python 也能正常使用**：笔记管理、Markdown 编辑、提醒、主题、快捷键等核心功能完全不依赖 Python。缺少 Python 只是「使用统计」面板无法启动后端服务。
-
-### 安装 Python 依赖（可选）
-
-```bash
-# 自动安装（npm install 时触发）
-npm install
-
-# 手动安装（自动安装失败时）
-pip install -r tokdash/requirements.txt
-```
-
-> Windows 用户：推荐从 [python.org](https://python.org) 下载安装，安装时勾选「Add Python to PATH」。
-
 
 ## 编辑器
 
@@ -176,12 +155,6 @@ pip install -r tokdash/requirements.txt
 - **回传**：Note.ms 笔记按 `Ctrl+S` 时自动上传到对应页面
 - **刷新**：编辑器内刷新按钮重新拉取覆盖当前编辑（有确认弹窗）
 
-### 使用统计 (Tokdash)
-- 点击「统计」选项卡查看 Token 消耗与花费
-- 首次使用需点击「启动数据服务」启动 Python 后端
-- 支持按日 / 周 / 月 / 年切换统计周期
-- 热力图展示全年使用分布，模型消耗排行一目了然
-
 ## 技术栈
 
 | 层级 | 技术 |
@@ -190,7 +163,6 @@ pip install -r tokdash/requirements.txt
 | 渲染引擎 | 原生 HTML / CSS / JS（零前端框架） |
 | 进程通信 | contextBridge + ipcRenderer |
 | Markdown | marked v18 |
-| 使用统计 | Python (FastAPI + Uvicorn)，通过子进程调用 |
 | 数据存储 | 本地 JSON 文件 |
 | 云同步 | note.ms（HTTP 拉取 + BrowserWindow 注入保存） |
 
@@ -211,13 +183,8 @@ QuickMemo/
 │   └── tray.png               # 系统托盘图标
 ├── data/
 │   └── notes.json             # 本地数据持久化
-├── tokdash/                   # 使用统计后端（Python）
-│   ├── api.py                 # FastAPI 统计接口
-│   ├── compute.py             # Token 计算引擎
-│   └── requirements.txt       # Python 依赖
 ├── scripts/
-│   ├── generate-icons.js      # 图标生成工具
-│   └── install-tokdash-deps.js # Python 依赖自动安装
+│   └── generate-icons.js      # 图标生成工具
 ├── package.json
 └── README.md
 ```
@@ -283,13 +250,6 @@ QuickMemo/
 
 - 快捷键可能被其他应用占用，尝试在设置中更换组合键
 - 部分安全软件可能拦截全局快捷键注册
-
-### Tokdash 统计面板无数据
-
-1. 确认 Python 已安装：`python --version` 或 `py --version`
-2. 确认依赖已安装：`pip install -r tokdash/requirements.txt`
-3. 点击统计面板中的「启动数据服务」按钮
-4. 若仍无数据，检查是否使用过 Codex / Claude Code / OpenCode（Tokdash 从这些工具的本地 session 文件读取统计）
 
 ### 窗口透明度过高看不清
 

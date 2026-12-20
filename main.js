@@ -16,15 +16,6 @@ let mainWindow = null;
 let tray = null;
 let reminderTimers = new Map();
 
-// ====== Tokdash Data Server ======
-let tokdashProcess = null;
-let tokdashStarting = false;
-// 旧端口 55423 落在 Windows 动态保留端口区间内（Hyper-V/WSL 的 "excluded port range"，
-// 实测 55338-55437），会导致 uvicorn 绑定失败：[WinError 10013] WSAEACCES。
-// 这是"统计服务有时不可用"的根因：保留区间在每次开机时动态分配，所以时好时坏。
-// 改用远低于动态区间(49152-65535)的固定端口，避开 Hyper-V/WSL 的保留端口。
-const TOKDASH_PORT = 17523;
-
 function ensureDataFile() {
   if (!fs.existsSync(DATA_FILE)) {
     fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
@@ -688,7 +679,6 @@ if (!gotTheLock) {
 
     // 注册 before-quit（必须在 app.isReady() 之后才能使用 globalShortcut）
     app.on('before-quit', () => {
-      stopTokdash();
       app.isQuitting = true;
       try { globalShortcut.unregisterAll(); } catch {}
     });
@@ -1125,124 +1115,7 @@ function handleAICommand(cmd, respond) {
 }
 
 // Start AI server after app is ready
-function killTokdashPort() {
-  try {
-    if (process.platform === 'win32') {
-      const { execSync } = require("child_process");
-      const out = execSync("netstat -ano | findstr \"127.0.0.1:" + TOKDASH_PORT + "\"", { encoding: "utf-8", timeout: 3000 });
-      out.split(/[\r\n]+/).forEach(line => {
-        const parts = line.trim().split(/\s+/);
-        if (parts.length > 4) {
-          try { process.kill(parseInt(parts[4])); } catch (e) {}
-        }
-      });
-    } else {
-      const { execSync } = require("child_process");
-      try {
-        const out = execSync("lsof -ti tcp:" + TOKDASH_PORT, { encoding: "utf-8", timeout: 3000 });
-        out.trim().split('\n').forEach(pid => {
-          if (pid) try { process.kill(parseInt(pid)); } catch (e) {}
-        });
-      } catch (e) {}
-    }
-  } catch (e) {}
-}
-
-function startTokdash() {
-  if (tokdashProcess || tokdashStarting) return;
-  tokdashStarting = true;
-  const tm = path.join(__dirname, "tokdash", "cli.py");
-  if (!fs.existsSync(tm)) { console.warn("[QuickMemo] tokdash/cli.py not found in " + __dirname); tokdashStarting = false; return; }
-  killTokdashPort();
-  const cmds = process.platform === "win32" ? ["py", "python", "python3"] : ["python3", "python"];
-  function ts(i) {
-    if (i >= cmds.length) { console.warn("[QuickMemo] No Python interpreter found for Tokdash"); tokdashStarting = false; return; }
-    try {
-      const p = require("child_process").spawn(cmds[i], ["-m", "tokdash.cli", "--bind", "127.0.0.1", "--port", String(TOKDASH_PORT), "--no-open", "--log-level", "warning"], {
-        cwd: __dirname,
-        env: Object.assign({}, process.env, { TOKDASH_NO_RETENTION_NOTICE: "1", PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" }),
-        stdio: "pipe",
-        windowsHide: true
-      });
-      p.on("close", (code) => { tokdashProcess = null; tokdashStarting = false; if (code !== 0) console.error("[QuickMemo] Tokdash exited with code", code); });
-      p.on("error", (err) => { console.error("[QuickMemo] Tokdash spawn error:", err.message); tokdashProcess = null; if (i < cmds.length - 1) { tokdashStarting = true; setTimeout(() => ts(i + 1), 1000); } else { tokdashStarting = false; } });
-      p.stderr.on("data", (d) => { console.error("[QuickMemo] Tokdash stderr:", d.toString().trim()); });
-      p.stdout.on("data", (d) => { console.log("[QuickMemo] Tokdash stdout:", d.toString().trim()); });
-      tokdashProcess = p;
-      tokdashStarting = false;
-      console.log("[QuickMemo] Tokdash started with", cmds[i]);
-    } catch (e) {
-      if (i < cmds.length - 1) setTimeout(() => ts(i + 1), 1000);
-      else tokdashStarting = false;
-    }
-  }
-  ts(0);
-}
-
-function waitForTokdash(port, timeoutMs) {
-  const http = require("http");
-  return new Promise((resolve) => {
-    const deadline = Date.now() + timeoutMs;
-    let settled = false;
-    const finish = (ok) => { if (!settled) { settled = true; resolve(ok); } };
-    const poll = () => {
-      if (Date.now() >= deadline) return finish(false);
-      let done = false;
-      const retry = () => { if (!done) { done = true; setTimeout(poll, 250); } };
-      let req;
-      try {
-        req = http.get("http://127.0.0.1:" + port + "/health", (res) => {
-          res.resume();
-          if (res.statusCode === 200) { done = true; finish(true); }
-          else retry();
-        });
-      } catch (e) { return retry(); }
-      req.on("error", retry);
-      req.setTimeout(1200, () => { req.destroy(); retry(); });
-    };
-    poll();
-  });
-}
-
-function stopTokdash() {
-  if (tokdashProcess) {
-    try { tokdashProcess.kill(); } catch (e) {}
-    tokdashProcess = null;
-  }
-}
 app.whenReady().then(() => {
-  // ====== Tokdash IPC Handlers =====
-  const http = require("http");
-
-  ipcMain.handle("start-tokdash-server", async () => {
-    try {
-      startTokdash();
-      const ok = await waitForTokdash(TOKDASH_PORT, 8000);
-      if (ok) return { ok: true };
-      return { ok: false, error: "Tokdash 服务未能就绪（端口 " + TOKDASH_PORT + " 可能被占用，或 Python/fastapi/uvicorn 依赖缺失）" };
-    } catch (e) {
-      console.error("[QuickMemo] start-tokdash-server error:", e);
-      return { ok: false, error: e.message };
-    }
-  });
-
-  ipcMain.handle("tokdash-fetch", (_, ep) => {
-    return new Promise((resolve) => {
-      const req = http.get("http://127.0.0.1:" + TOKDASH_PORT + ep, (res) => {
-        let body = "";
-        res.on("data", (c) => { body += c; });
-        res.on("end", () => {
-          try { resolve(JSON.parse(body)); } catch (e) { resolve({ error: "parse error" }); }
-        });
-      });
-      req.on("error", () => resolve({ error: "connection refused" }));
-      req.setTimeout(8000, () => { req.destroy(); resolve({ error: "timeout" }); });
-    });
-  });
-
-  // Auto-start Tokdash on app launch
-  setTimeout(() => { try { startTokdash(); } catch (e) {} }, 1500);
-
   try {
     startAIServer();
   } catch (e) {
