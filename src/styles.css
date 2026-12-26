@@ -657,7 +657,7 @@ body {
 .ctl-close:hover svg { filter: none; }
 
 /* 模式快速切换按钮（标题栏内的 sun/moon/auto 循环） */
-#btn-mode-toggle { width: 40px; }
+#btn-mode-toggle { width: 46px; }
 #btn-mode-toggle .icon { width: 14px; height: 14px; }
 
 /* 无边框模式浮动控件 —— 右侧竖向悬浮条
