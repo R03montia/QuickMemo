@@ -794,7 +794,10 @@ function setMainView(view) {
     if (settingsNav) settingsNav.style.display = 'none';
   }
   settingsOpen = inSettings;
-  if (view !== 'editor') setScrollButtonsVisible(false, false);
+  if (view !== 'editor') {
+    setScrollButtonsVisible(false, false);
+    if (typeof NoteFind !== 'undefined') NoteFind.close(false);
+  }
 }
 
 // ====== 编辑器 ======
@@ -917,6 +920,7 @@ async function refreshOnlineNote() {
       const bodyContainer = document.getElementById('note-body-container');
       MarkdownEditor.setContent(bodyContainer, content);
       updateCharCount(content);
+      if (typeof NoteFind !== 'undefined') NoteFind.refresh();
     }
     // 只保存本地数据，并保留其他笔记已有的文件自动保存任务。
     await saveLocalData();
@@ -977,6 +981,7 @@ function registerEditorCallbacks() {
     updateCharCount(note.body || '');
     scheduleSave();
     updateScrollButtons();
+    if (typeof NoteFind !== 'undefined') NoteFind.schedule(true);
   });
 
   // Rebind to the actual scroll target when a note or editor mode changes.
@@ -985,6 +990,7 @@ function registerEditorCallbacks() {
   if (scrollButtonTarget) scrollButtonTarget.addEventListener('scroll', updateScrollButtons);
   updateScrollButtons();
   requestAnimationFrame(updateScrollButtons);
+  if (typeof NoteFind !== 'undefined') NoteFind.refresh();
 }
 
 let scrollButtonTarget = null;
@@ -1011,6 +1017,12 @@ function updateScrollButtons() {
 }
 
 function setupEditor() {
+  if (typeof NoteFind !== 'undefined') NoteFind.setup({
+    isEditor: () => document.getElementById('main-content')?.getAttribute('data-view') === 'editor',
+    getTarget: () => MarkdownEditor.getScrollTarget(document.getElementById('note-body-container')),
+    ensureFullText: () => { MarkdownEditor.setMode('source'); updateModeToggleUI('source'); },
+    onLayout: updateScrollButtons,
+  });
   const title = document.getElementById('note-title');
 
   title.addEventListener('input', () => {

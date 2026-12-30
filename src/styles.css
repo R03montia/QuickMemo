@@ -1636,6 +1636,75 @@ kbd {
 /* ============================================================
    编辑器主体
    ============================================================ */
+/* In-note find: lightweight controls and non-destructive text highlights. */
+.note-find-bar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 5px 28px;
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: no-drag;
+}
+.note-find-bar[hidden] { display: none; }
+.note-find-field {
+  width: min(100%, 340px);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 3px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--glass-tint);
+}
+.note-find-field:focus-within { border-color: var(--border-strong); }
+#note-find-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 13px var(--font);
+  user-select: text;
+}
+#note-find-input::placeholder { color: var(--text-muted); }
+.note-find-count {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.note-find-count.no-results { color: var(--text-secondary); }
+.note-find-field .icon-btn {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  padding: 0;
+}
+.note-find-field .icon-btn:disabled { opacity: .35; cursor: default; background: transparent; }
+#btn-note-find[aria-expanded="true"] { background: var(--item-active); color: var(--text); }
+.note-find-mirror {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  background: transparent;
+}
+.note-find-mirror + .md-source-textarea {
+  position: relative;
+  z-index: 1;
+}
+::highlight(qm-note-find) { background-color: rgba(255, 204, 65, .45); }
+::highlight(qm-note-find-active) { background-color: rgba(255, 147, 45, .78); color: #201207; }
+::highlight(qm-source-find) { background-color: rgba(255, 204, 65, .45); color: transparent; }
+::highlight(qm-source-find-active) { background-color: rgba(255, 147, 45, .78); color: transparent; }
+
 .note-body-container {
   flex: 1;
   min-height: 0;
@@ -1648,6 +1717,7 @@ kbd {
    Two-mode Markdown Editor
    ============================================================ */
 .md-editor {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;

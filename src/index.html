@@ -414,6 +414,10 @@
                 <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 0 1-14 0M3 7V3h4"/><path d="M3 3l4 4"/></svg>
               </button>
 
+              <button id="btn-note-find" class="icon-btn" title="查找笔记 (Ctrl+F)" aria-label="查找笔记" aria-controls="note-find-bar" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5L17 17"/></svg>
+              </button>
+
               <button id="btn-reminder" class="btn btn-secondary" title="设置提醒">
                 <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7A5 5 0 0 0 5 7c0 5.5-2.5 7.5-2.5 7.5h15S15 12.5 15 7"/><path d="M11.4 16.5a1.5 1.5 0 0 1-2.8 0"/></svg>
                 <span class="btn-label">提醒</span>
@@ -461,6 +465,21 @@
           </div>
         </div>
 
+        <div id="note-find-bar" class="note-find-bar" role="search" aria-label="查找当前笔记" hidden>
+          <div class="note-find-field">
+            <input id="note-find-input" type="text" placeholder="查找笔记内容" aria-label="查找笔记内容" autocomplete="off" spellcheck="false">
+            <span id="note-find-count" class="note-find-count" aria-live="polite"></span>
+            <button id="btn-find-prev" class="icon-btn" title="上一个 (Shift+Enter)" aria-label="上一个匹配">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5"/></svg>
+            </button>
+            <button id="btn-find-next" class="icon-btn" title="下一个 (Enter)" aria-label="下一个匹配">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+            </button>
+            <button id="btn-find-close" class="icon-btn" title="关闭 (Esc)" aria-label="关闭查找">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l8 8M14 6l-8 8"/></svg>
+            </button>
+          </div>
+        </div>
         <div id="note-body-container" class="note-body-container"></div>
 
         <div id="note-footer" class="note-footer">
@@ -550,6 +569,7 @@
 
   <script src="../assets/marked.umd.js"></script>
   <script src="markdown-editor.js"></script>
+  <script src="note-find.js"></script>
   <script src="renderer.js"></script>
   <!-- =========== Toast 容器 =========== -->
   <div id="toast-container" class="toast-container"></div>

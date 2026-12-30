@@ -153,7 +153,10 @@ const MarkdownEditor = (() => {
     container._onChange = (fn) => { textarea.addEventListener('input', fn); };
     container._scrollTarget = () => textarea;
 
-    requestAnimationFrame(() => textarea.focus());
+    // Do not steal focus or scroll away from a find result during remount.
+    requestAnimationFrame(() => {
+      if (document.getElementById('note-find-bar')?.hidden !== false) textarea.focus();
+    });
   }
 
   // ===== 渲染视图：只读 div =====
