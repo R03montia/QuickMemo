@@ -709,6 +709,22 @@ body {
 }
 #window-controls .ctl-close:hover { background: #e81123; color: white; }
 
+/* Keep the four window controls centered even when scroll-to-bottom appears. */
+#window-controls #btn-scroll-bottom-float {
+  position: absolute;
+  top: 100%;
+  left: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+[data-appearance="borderless"] #window-controls #btn-scroll-bottom-float.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 /* ============================================================
    侧栏
    ============================================================ */
@@ -1290,28 +1306,34 @@ kbd {
 /* 主操作：新建笔记 */
 .btn-new-note {
   width: 100%;
-  padding: 10px 14px;
-  font-size: 14px;
-  border-radius: var(--r);
+  min-height: 34px;
+  justify-content: flex-start;
+  padding: 6px 9px;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
-
-[data-mode="dark"][data-theme="sunset"] .btn-new-note {
-  --accent: #af4622;
-  --accent-hover: #963919;
+.btn-new-note .btn-label {
+  color: var(--text);
 }
-[data-mode="dark"][data-theme="ocean"] .btn-new-note {
-  --accent: #206b91;
-  --accent-hover: #175777;
+.btn-new-note .btn-icon {
+  color: var(--text-secondary);
 }
-[data-mode="dark"][data-theme="bloom"] .btn-new-note {
-  --accent: #a34060;
-  --accent-hover: #89334f;
+.btn-new-note .btn-hint {
+  color: var(--text-secondary);
+  font-weight: 400;
+  letter-spacing: 0;
 }
-[data-mode="dark"]:is([data-theme="sunset"], [data-theme="ocean"], [data-theme="bloom"]) .btn-new-note {
-  &:not(:hover) {
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 94%, white));
-  }
-  .btn-hint { color: rgba(255, 255, 255, 0.9); }
+.btn-new-note:hover {
+  background: var(--item-hover);
+  border-color: var(--border-strong);
+}
+.btn-new-note:active {
+  background: var(--item-active);
+  transform: none;
 }
 
 /* 设置按钮 */
@@ -1919,39 +1941,37 @@ kbd {
 .fab-mini {
   position: absolute;
   bottom: 56px;
-  right: 20px;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--glass-edge);
-  background: var(--glass-tint-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  right: 16px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-specular);
   z-index: 49;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transform: translateY(6px);
-  transition: opacity var(--t), transform var(--t) var(--ease), background var(--t-fast), color var(--t-fast);
+  transition: opacity var(--t-fast), background var(--t-fast), color var(--t-fast);
 }
 .fab-mini.visible {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
-  transform: translateY(0);
 }
 .fab-mini:hover {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-  transform: scale(1.06) translateY(0);
+  background: var(--item-hover);
+  color: var(--text);
 }
-.fab-mini:active { transform: scale(0.92); }
-.fab-mini svg { width: 16px; height: 16px; stroke: currentColor; }
+.fab-mini:active { transform: scale(0.94); }
+.fab-mini svg { width: 15px; height: 15px; stroke: currentColor; }
+[data-appearance="borderless"] .fab-mini { display: none; }
+
 
 /* ============================================================
    侧栏拖拽手柄

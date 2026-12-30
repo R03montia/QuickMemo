@@ -53,6 +53,9 @@
     <button class="ctl-btn ctl-close" id="btn-close" title="关闭" aria-label="关闭">
       <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
     </button>
+    <button class="ctl-btn" id="btn-scroll-bottom-float" title="滚动到底" aria-label="滚动到底">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3.5l3 3 3-3M3 7l3 3 3-3"/></svg>
+    </button>
   </div>
 
   <!-- =========== 主应用容器 =========== -->
@@ -64,7 +67,7 @@
       <!-- 侧栏顶部：主操作 + 分组标签 -->
       <div class="sidebar-top">
         <div id="sidebar-header" class="sidebar-header-wrap">
-          <button id="btn-new-note" class="btn btn-primary btn-new-note" aria-label="新建笔记">
+          <button id="btn-new-note" class="btn btn-ghost btn-new-note" aria-label="新建笔记" title="左键新建笔记，右键获取在线笔记">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="4" x2="10" y2="16"/><line x1="4" y1="10" x2="16" y2="10"/></svg>
             <span class="btn-label">新建笔记</span>
             <span class="btn-hint">右键 · 在线笔记</span>
@@ -483,8 +486,8 @@
 
         <button id="btn-scroll-bottom" class="fab-mini" title="滚动到底" aria-label="滚动到底">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 8 10 12 14 8"/>
-            <polyline points="6 12 10 16 14 12"/>
+            <polyline points="5 5.5 10 10 15 5.5"/>
+            <polyline points="5 11 10 15.5 15 11"/>
           </svg>
         </button>
       </div>

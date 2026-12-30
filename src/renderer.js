@@ -793,6 +793,7 @@ function setMainView(view) {
     if (settingsNav) settingsNav.style.display = 'none';
   }
   settingsOpen = inSettings;
+  if (view !== 'editor') setScrollBottomVisible(false);
 }
 
 // ====== 编辑器 ======
@@ -974,43 +975,31 @@ function registerEditorCallbacks() {
     autoTitle(note);
     updateCharCount(note.body || '');
     scheduleSave();
+    updateScrollBottomButtons();
   });
 
-  // 滚动到底按钮 — 重新附着滚动监听
-  const btnScrollBottom = document.getElementById('btn-scroll-bottom');
-  if (!btnScrollBottom) return;
-  const getScrollEl = () => MarkdownEditor.getScrollTarget(bodyContainer);
+  // Rebind to the actual scroll target when a note or editor mode changes.
+  if (scrollBottomTarget) scrollBottomTarget.removeEventListener('scroll', updateScrollBottomButtons);
+  scrollBottomTarget = MarkdownEditor.getScrollTarget(bodyContainer);
+  if (scrollBottomTarget) scrollBottomTarget.addEventListener('scroll', updateScrollBottomButtons);
+  updateScrollBottomButtons();
+  requestAnimationFrame(updateScrollBottomButtons);
+}
 
-  // 移除旧监听（如果存在）
-  if (btnScrollBottom._scrollHandler) {
-    const oldEl = getScrollEl();
-    if (oldEl) oldEl.removeEventListener('scroll', btnScrollBottom._scrollHandler);
+let scrollBottomTarget = null;
+const scrollBottomButtonIds = ['btn-scroll-bottom', 'btn-scroll-bottom-float'];
+
+function setScrollBottomVisible(visible) {
+  for (const id of scrollBottomButtonIds) {
+    document.getElementById(id)?.classList.toggle('visible', visible);
   }
+}
 
-  const attachScroll = () => {
-    const scrollEl = getScrollEl();
-    if (!scrollEl) return;
-    btnScrollBottom._scrollHandler = () => {
-      const threshold = 50;
-      const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - threshold;
-      const scrollable = scrollEl.scrollHeight > scrollEl.clientHeight + 10;
-      btnScrollBottom.classList.toggle('visible', scrollable && !atBottom);
-    };
-    scrollEl.addEventListener('scroll', btnScrollBottom._scrollHandler);
-    // 初始检测
-    btnScrollBottom._scrollHandler();
-    btnScrollBottom.classList.remove('visible');
-    requestAnimationFrame(() => {
-      const st = getScrollEl();
-      if (st && st.scrollHeight > st.clientHeight + 10) {
-        btnScrollBottom.classList.add('visible');
-      }
-    });
-  };
-  // 延迟附加滚动监听，等编辑器渲染完成
-  // A6 修复：每次切换笔记前先清掉旧 timer，避免快速切换时多次重复 attach
-  if (btnScrollBottom._scrollTimer) clearTimeout(btnScrollBottom._scrollTimer);
-  btnScrollBottom._scrollTimer = setTimeout(attachScroll, 300);
+function updateScrollBottomButtons() {
+  const el = scrollBottomTarget;
+  const isEditor = document.getElementById('main-content')?.getAttribute('data-view') === 'editor';
+  const remaining = el ? el.scrollHeight - el.clientHeight - el.scrollTop : 0;
+  setScrollBottomVisible(Boolean(isEditor && el && remaining > 50));
 }
 
 function setupEditor() {
@@ -1060,17 +1049,15 @@ function setupEditor() {
     });
   });
 
-  // ====== 滚动到底按钮点击（按钮是静态的，只需注册一次） ======
-  const btnScrollBottom = document.getElementById('btn-scroll-bottom');
-  if (btnScrollBottom) {
-    btnScrollBottom.addEventListener('click', () => {
+  // Both appearances share the same scroll action.
+  for (const id of scrollBottomButtonIds) {
+    document.getElementById(id)?.addEventListener('click', () => {
       const bodyContainer = document.getElementById('note-body-container');
       const scrollEl = MarkdownEditor.getScrollTarget(bodyContainer);
-      if (scrollEl) {
-        scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' });
-      }
+      if (scrollEl) scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' });
     });
   }
+  window.addEventListener('resize', updateScrollBottomButtons);
 
   // ====== 提醒按钮 ======
   const btnReminder = document.getElementById('btn-reminder');
