@@ -709,17 +709,26 @@ body {
 }
 #window-controls .ctl-close:hover { background: #e81123; color: white; }
 
-/* Keep the four window controls centered even when scroll-to-bottom appears. */
+/* Keep window controls fixed; slide the theme toggle into the unused top-scroll slot. */
+#window-controls #btn-mode-toggle-float {
+  translate: 0 0;
+  transition: translate var(--t) var(--ease), background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+[data-appearance="borderless"] #window-controls:has(#btn-scroll-top-float:not(.visible)) #btn-mode-toggle-float {
+  translate: 0 32px;
+}
 #window-controls #btn-scroll-bottom-float {
   position: absolute;
   top: 100%;
   left: 4px;
+}
+#window-controls .ctl-scroll {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity var(--t-fast), background var(--t-fast), color var(--t-fast);
 }
-[data-appearance="borderless"] #window-controls #btn-scroll-bottom-float.visible {
+[data-appearance="borderless"] #window-controls .ctl-scroll.visible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -1959,6 +1968,7 @@ kbd {
   pointer-events: none;
   transition: opacity var(--t-fast), background var(--t-fast), color var(--t-fast);
 }
+#btn-scroll-top { bottom: 86px; }
 .fab-mini.visible {
   opacity: 1;
   visibility: visible;

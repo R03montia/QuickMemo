@@ -419,6 +419,7 @@ async function setupAppearance() {
   window.electronAPI.onAppearanceChanged((appearance) => {
     currentAppearance = appearance;
     document.documentElement.setAttribute('data-appearance', appearance);
+    requestAnimationFrame(updateScrollButtons);
   });
 }
 
@@ -793,7 +794,7 @@ function setMainView(view) {
     if (settingsNav) settingsNav.style.display = 'none';
   }
   settingsOpen = inSettings;
-  if (view !== 'editor') setScrollBottomVisible(false);
+  if (view !== 'editor') setScrollButtonsVisible(false, false);
 }
 
 // ====== 编辑器 ======
@@ -975,31 +976,38 @@ function registerEditorCallbacks() {
     autoTitle(note);
     updateCharCount(note.body || '');
     scheduleSave();
-    updateScrollBottomButtons();
+    updateScrollButtons();
   });
 
   // Rebind to the actual scroll target when a note or editor mode changes.
-  if (scrollBottomTarget) scrollBottomTarget.removeEventListener('scroll', updateScrollBottomButtons);
-  scrollBottomTarget = MarkdownEditor.getScrollTarget(bodyContainer);
-  if (scrollBottomTarget) scrollBottomTarget.addEventListener('scroll', updateScrollBottomButtons);
-  updateScrollBottomButtons();
-  requestAnimationFrame(updateScrollBottomButtons);
+  if (scrollButtonTarget) scrollButtonTarget.removeEventListener('scroll', updateScrollButtons);
+  scrollButtonTarget = MarkdownEditor.getScrollTarget(bodyContainer);
+  if (scrollButtonTarget) scrollButtonTarget.addEventListener('scroll', updateScrollButtons);
+  updateScrollButtons();
+  requestAnimationFrame(updateScrollButtons);
 }
 
-let scrollBottomTarget = null;
+let scrollButtonTarget = null;
+const scrollTopButtonIds = ['btn-scroll-top', 'btn-scroll-top-float'];
 const scrollBottomButtonIds = ['btn-scroll-bottom', 'btn-scroll-bottom-float'];
 
-function setScrollBottomVisible(visible) {
+function setScrollButtonsVisible(top, bottom) {
+  for (const id of scrollTopButtonIds) {
+    document.getElementById(id)?.classList.toggle('visible', top);
+  }
   for (const id of scrollBottomButtonIds) {
-    document.getElementById(id)?.classList.toggle('visible', visible);
+    document.getElementById(id)?.classList.toggle('visible', bottom);
   }
 }
 
-function updateScrollBottomButtons() {
-  const el = scrollBottomTarget;
+function updateScrollButtons() {
+  const el = scrollButtonTarget;
   const isEditor = document.getElementById('main-content')?.getAttribute('data-view') === 'editor';
   const remaining = el ? el.scrollHeight - el.clientHeight - el.scrollTop : 0;
-  setScrollBottomVisible(Boolean(isEditor && el && remaining > 50));
+  setScrollButtonsVisible(
+    Boolean(isEditor && el && el.scrollTop > 50),
+    Boolean(isEditor && el && remaining > 50)
+  );
 }
 
 function setupEditor() {
@@ -1049,15 +1057,17 @@ function setupEditor() {
     });
   });
 
-  // Both appearances share the same scroll action.
-  for (const id of scrollBottomButtonIds) {
-    document.getElementById(id)?.addEventListener('click', () => {
-      const bodyContainer = document.getElementById('note-body-container');
-      const scrollEl = MarkdownEditor.getScrollTarget(bodyContainer);
-      if (scrollEl) scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' });
-    });
+  // Both appearances share the same actions for scroll-to-top and scroll-to-bottom.
+  for (const [ids, toTop] of [[scrollTopButtonIds, true], [scrollBottomButtonIds, false]]) {
+    for (const id of ids) {
+      document.getElementById(id)?.addEventListener('click', () => {
+        const bodyContainer = document.getElementById('note-body-container');
+        const scrollEl = MarkdownEditor.getScrollTarget(bodyContainer);
+        if (scrollEl) scrollEl.scrollTo({ top: toTop ? 0 : scrollEl.scrollHeight, behavior: 'smooth' });
+      });
+    }
   }
-  window.addEventListener('resize', updateScrollBottomButtons);
+  window.addEventListener('resize', updateScrollButtons);
 
   // ====== 提醒按钮 ======
   const btnReminder = document.getElementById('btn-reminder');
